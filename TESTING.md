@@ -337,14 +337,12 @@ go test -race ./...
 
 ## Contributing Tests
 
-When contributing:
+When changing code:
 1. Add tests for new features
 2. Update tests for changed behavior
 3. Ensure all tests pass locally before pushing
 4. Verify coverage hasn't decreased significantly
 5. Follow the existing test patterns and style
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
 
 
 

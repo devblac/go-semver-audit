@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reports are now deterministic. Symbols, interface methods and usage locations were collected from maps and emitted in random order, so repeated runs over the same versions produced different output
 
 ### Changed
+- The project no longer accepts pull requests; bug reports and feature requests are welcome as issues. CONTRIBUTING.md now describes what a useful report includes, and a pull request template states the policy
+- README rewritten to be shorter and more direct. The Go Report Card badge, whose service is no longer available, is replaced by a pkg.go.dev badge
 - Minimum Go version raised to 1.26 (was 1.21) to pick up `golang.org/x/tools` v0.52.0. Older x/tools releases cannot read the export data written by newer Go compilers ("export data version 4 is greater than maximum supported version 2" under Go 1.27), so the analysis failed for any project built with the current Go release. 1.26 and 1.27 are the supported Go releases
 - CI now tests against Go 1.26 and 1.27 instead of 1.21 and 1.22
 - Packages are named in reports by their path relative to the module (`foo/v1.Config` vs `bar/v1.Config`; the root package keeps its name), and JSON entries carry the full import path as `package`
