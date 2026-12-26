@@ -16,9 +16,10 @@ func FormatText(result *analyzer.Result, verbose bool) (string, error) {
 		result.Module, result.OldVersion, result.NewVersion))
 
 	// Check if there are any breaking changes
+	changes := changesOrEmpty(result)
 	hasBreaking := result.HasBreakingChanges()
-	breakingCount := len(result.Changes.Removed) + len(result.Changes.Changed) + len(result.Changes.InterfaceChanges)
-	usageCount := countAffectedLocations(result.Changes)
+	breakingCount := len(changes.Removed) + len(changes.Changed) + len(changes.InterfaceChanges)
+	usageCount := countAffectedLocations(changes)
 
 	if !hasBreaking {
 		b.WriteString("✓ No breaking changes detected.\n\n")
@@ -29,7 +30,7 @@ func FormatText(result *analyzer.Result, verbose bool) (string, error) {
 	if hasBreaking {
 		b.WriteString(fmt.Sprintf("Summary: %d breaking change(s) affecting %d location(s).\n\n", breakingCount, usageCount))
 
-		if fixes := summarizeFixes(result.Changes, 3); len(fixes) > 0 {
+		if fixes := summarizeFixes(changes, 3); len(fixes) > 0 {
 			b.WriteString("What to fix next:\n")
 			for _, fix := range fixes {
 				b.WriteString(fmt.Sprintf("  - %s\n", fix))
@@ -37,8 +38,6 @@ func FormatText(result *analyzer.Result, verbose bool) (string, error) {
 			b.WriteString("\n")
 		}
 	}
-
-	changes := result.Changes
 
 	// Report removed symbols
 	if len(changes.Removed) > 0 {

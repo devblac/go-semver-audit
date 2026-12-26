@@ -68,18 +68,19 @@ type htmlData struct {
 }
 
 func buildHTMLData(result *analyzer.Result) htmlData {
+	changes := changesOrEmpty(result)
 	data := htmlData{
 		Module:            result.Module,
 		OldVersion:        result.OldVersion,
 		NewVersion:        result.NewVersion,
 		Breaking:          result.HasBreakingChanges(),
-		SummaryCount:      len(result.Changes.Removed) + len(result.Changes.Changed) + len(result.Changes.InterfaceChanges),
-		AffectedLocations: countAffectedLocations(result.Changes),
+		SummaryCount:      len(changes.Removed) + len(changes.Changed) + len(changes.InterfaceChanges),
+		AffectedLocations: countAffectedLocations(changes),
 		HasUnusedDeps:     len(result.UnusedDeps) > 0,
 		UnusedDeps:        result.UnusedDeps,
 	}
 
-	for _, removed := range result.Changes.Removed {
+	for _, removed := range changes.Removed {
 		data.Removed = append(data.Removed, htmlRemoved{
 			Name:   removed.Name,
 			Type:   removed.Type,
@@ -87,7 +88,7 @@ func buildHTMLData(result *analyzer.Result) htmlData {
 		})
 	}
 
-	for _, changed := range result.Changes.Changed {
+	for _, changed := range changes.Changed {
 		data.Changed = append(data.Changed, htmlChanged{
 			Name:         changed.Name,
 			OldSignature: changed.OldSignature,
@@ -96,7 +97,7 @@ func buildHTMLData(result *analyzer.Result) htmlData {
 		})
 	}
 
-	for _, iface := range result.Changes.InterfaceChanges {
+	for _, iface := range changes.InterfaceChanges {
 		data.Interfaces = append(data.Interfaces, htmlInterface{
 			Name:           iface.Name,
 			AddedMethods:   iface.AddedMethods,
@@ -105,7 +106,7 @@ func buildHTMLData(result *analyzer.Result) htmlData {
 		})
 	}
 
-	for _, added := range result.Changes.Added {
+	for _, added := range changes.Added {
 		data.Added = append(data.Added, htmlAdded{
 			Name: added.Name,
 			Type: added.Type,
