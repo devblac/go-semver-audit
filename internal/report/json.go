@@ -62,17 +62,18 @@ type Location struct {
 
 // FormatJSON generates a JSON report
 func FormatJSON(result *analyzer.Result) (string, error) {
+	changes := changesOrEmpty(result)
 	report := JSONReport{
 		Module:            result.Module,
 		OldVersion:        result.OldVersion,
 		NewVersion:        result.NewVersion,
 		Breaking:          result.HasBreakingChanges(),
-		BreakingCount:     len(result.Changes.Removed) + len(result.Changes.Changed) + len(result.Changes.InterfaceChanges),
-		AffectedLocations: countAffectedLocations(result.Changes),
+		BreakingCount:     len(changes.Removed) + len(changes.Changed) + len(changes.InterfaceChanges),
+		AffectedLocations: countAffectedLocations(changes),
 	}
 
 	// Convert removed symbols
-	for _, removed := range result.Changes.Removed {
+	for _, removed := range changes.Removed {
 		item := RemovedItem{
 			Name:    removed.Name,
 			Package: removed.Package,
@@ -88,7 +89,7 @@ func FormatJSON(result *analyzer.Result) (string, error) {
 	}
 
 	// Convert changed signatures
-	for _, changed := range result.Changes.Changed {
+	for _, changed := range changes.Changed {
 		item := ChangedItem{
 			Name:         changed.Name,
 			Package:      changed.Package,
@@ -105,7 +106,7 @@ func FormatJSON(result *analyzer.Result) (string, error) {
 	}
 
 	// Convert interface changes
-	for _, iface := range result.Changes.InterfaceChanges {
+	for _, iface := range changes.InterfaceChanges {
 		item := InterfaceChangeItem{
 			Name:           iface.Name,
 			Package:        iface.Package,
@@ -122,7 +123,7 @@ func FormatJSON(result *analyzer.Result) (string, error) {
 	}
 
 	// Convert added symbols
-	for _, added := range result.Changes.Added {
+	for _, added := range changes.Added {
 		report.Added = append(report.Added, AddedItem{
 			Name:    added.Name,
 			Package: added.Package,

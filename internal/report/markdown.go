@@ -18,10 +18,7 @@ func FormatMarkdown(result *analyzer.Result) (string, error) {
 
 	fmt.Fprintf(&b, "### `%s` %s → %s\n\n", result.Module, result.OldVersion, result.NewVersion)
 
-	changes := result.Changes
-	if changes == nil {
-		changes = &analyzer.Diff{}
-	}
+	changes := changesOrEmpty(result)
 
 	if !result.HasBreakingChanges() {
 		b.WriteString("✅ No breaking changes in the APIs this project uses.\n\n")
